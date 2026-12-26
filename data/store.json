@@ -1,0 +1,33 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "name": "Samosa",
+      "price": 15,
+      "stock": 80,
+      "unit": "pieces"
+    },
+    {
+      "id": 2,
+      "name": "Veg Fried Rice",
+      "price": 50,
+      "stock": 35,
+      "unit": "plates"
+    },
+    {
+      "id": 3,
+      "name": "Masala Dosa",
+      "price": 30,
+      "stock": 45,
+      "unit": "plates"
+    },
+    {
+      "id": 4,
+      "name": "Sandwich",
+      "price": 35,
+      "stock": 30,
+      "unit": "pieces"
+    }
+  ],
+  "sales": []
+}
