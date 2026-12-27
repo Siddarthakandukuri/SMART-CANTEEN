@@ -4,7 +4,7 @@
       "id": 1,
       "name": "Samosa",
       "price": 15,
-      "stock": 80,
+      "stock": 79,
       "unit": "pieces"
     },
     {
@@ -29,5 +29,13 @@
       "unit": "pieces"
     }
   ],
-  "sales": []
+  "sales": [
+    {
+      "date": "2026-12-27 12:42",
+      "item": "Samosa",
+      "quantity": 1,
+      "price": 15,
+      "item_id": 1
+    }
+  ]
 }

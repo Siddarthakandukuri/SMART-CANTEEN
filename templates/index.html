@@ -1,9 +1,215 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Smart Canteen</title><link rel="stylesheet" href="/static/style.css"></head><body>
-<aside><div class="brand"><b>SC</b><span><strong>Smart Canteen</strong><small>Demand intelligence</small></span></div><p class="navlabel">WORKSPACE</p><a href="#overview">▦ Overview</a><a href="#prediction">⌁ Demand prediction</a><a href="#sales">＋ Record a sale</a><a href="#inventory">▤ Inventory</a><a href="#math">∑ Math model</a><div class="status">● Local demo mode<br><small>Data stays on this computer.</small></div></aside>
-<main><header><div><small class="eyebrow">CANTEEN OPERATIONS</small><h1>Overview</h1><p>Plan smarter. Prepare the right amount. Reduce food waste.</p></div><span id="today" class="pill"></span></header>
-<section class="stats" id="overview"><article><small>Recorded revenue</small><strong id="revenue">₹0</strong><em>From recorded sales</em></article><article><small>Items sold</small><strong id="sold">0</strong><em>Total recorded quantity</em></article><article><small>Food items</small><strong id="count">0</strong><em>Currently tracked</em></article><article><small>Low-stock items</small><strong id="low">0</strong><em>Below 20 units</em></article></section>
-<section class="panel" id="prediction"><div class="head"><div><small class="eyebrow">MATHEMATICAL ENGINE</small><h2>Predict food demand</h2><p>Enter expected conditions to estimate quantities for each food item.</p></div><span class="pill green">Least-squares regression</span></div>
-<div class="form"><label>Expected student attendance<input id="students" type="number" min="0" value="700"></label><label>Weather<select id="rainy"><option value="0">Not rainy</option><option value="1">Rainy</option></select></label><label>Special college event?<select id="event"><option value="0">No</option><option value="1">Yes</option></select></label><button onclick="predict()">Calculate demand →</button></div><div id="results" class="results muted">Enter expected conditions and calculate demand.</div><p class="note">Illustrative training data is included. Replace it with verified canteen records before relying on predictions.</p></section>
-<div class="columns"><section class="panel" id="sales"><small class="eyebrow">TRANSACTIONS</small><h2>Record a sale</h2><p>Sales automatically reduce available stock.</p><div class="form saleform"><label>Food item<select id="saleitem"></select></label><label>Quantity<input id="qty" type="number" min="1" value="1"></label><button onclick="sale()">Save sale</button></div><p id="message" class="success"></p><h3>Recent sales</h3><div id="recent"></div></section>
-<section class="panel" id="inventory"><small class="eyebrow">STOCK CONTROL</small><h2>Inventory</h2><p>Monitor and replenish available items.</p><div id="items"></div></section></div>
-<section class="panel" id="math"><small class="eyebrow">LINEAR ALGEBRA</small><h2>Mathematical model</h2><p>Each menu item has its own multiple linear regression model.</p><div class="mathcards"><article><small>FEATURE MATRIX</small><b>X = [1, students/100, rainy, event]</b><p>One row per historical day; the first column represents the intercept.</p></article><article><small>COEFFICIENTS</small><b>β = [a, b, c, d]ᵀ</b><p>Unknown coefficients estimated from historical demand.</p></article><article><small>LEAST SQUARES</small><b>β̂ = arg min ||Xβ − Y||²</b><p>Find coefficients that minimize squared prediction errors.</p></article></div><div class="equation"><b>Prediction equation</b><h3>Demand = a + b × (students / 100) + c × rainy + d × event</h3><small>Rainy and event are binary: 1 = yes, 0 = no. NumPy computes the least-squares solution.</small></div><p class="note">R² displayed with predictions is training fit, not independent test accuracy. Associations in sample data do not establish causation.</p></section><footer>Smart Canteen Management · Linear Algebra & Linear Equations · Educational project</footer></main><div id="toast"></div><script src="/static/app.js"></script></body></html>
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Smart Canteen</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/app.js?v=4" defer></script>
+</head>
+
+<body>
+
+<aside>
+
+    <div class="brand">
+        <b>SC</b>
+        <span>
+            <strong>Smart Canteen</strong>
+            <small>Canteen Management</small>
+        </span>
+    </div>
+
+    <p class="navlabel">WORKSPACE</p>
+
+    <a href="#overview">▦ Overview</a>
+    <a href="#prediction">⌁ Demand prediction</a>
+    <a href="#sales">＋ Record a sale</a>
+    <a href="#inventory">▤ Inventory</a>
+
+    <div class="status">
+        ● Local demo mode
+        <br>
+        <small>Data stays on this computer.</small>
+    </div>
+
+</aside>
+
+<main>
+
+    <header>
+        <div>
+            <small class="eyebrow">CANTEEN OPERATIONS</small>
+            <h1>Overview</h1>
+            <p>Plan smarter. Prepare the right amount. Reduce food waste.</p>
+        </div>
+
+        <span id="today" class="pill"></span>
+    </header>
+
+    <!-- DASHBOARD -->
+
+    <section class="stats" id="overview">
+
+        <article>
+            <small>Recorded revenue</small>
+            <strong id="revenue">₹0</strong>
+            <em>From recorded sales</em>
+        </article>
+
+        <article>
+            <small>Items sold</small>
+            <strong id="sold">0</strong>
+            <em>Total recorded quantity</em>
+        </article>
+
+        <article>
+            <small>Food items</small>
+            <strong id="count">0</strong>
+            <em>Currently tracked</em>
+        </article>
+
+        <article>
+            <small>Low-stock items</small>
+            <strong id="low">0</strong>
+            <em>Below 20 units</em>
+        </article>
+
+    </section>
+
+    <!-- PREDICTION -->
+
+    <section class="panel" id="prediction">
+
+        <div class="head">
+            <div>
+                <small class="eyebrow">DEMAND PLANNING</small>
+                <h2>Predict food demand</h2>
+                <p>Enter expected conditions to estimate quantities for each food item.</p>
+            </div>
+
+            <span class="pill green">Demand planning</span>
+        </div>
+
+        <div class="form">
+
+            <label>
+                Expected student attendance
+
+                <input
+                    id="students"
+                    type="number"
+                    min="0"
+                    value="700"
+                >
+            </label>
+
+            <label>
+                Weather
+
+                <select id="rainy">
+                    <option value="0">Not rainy</option>
+                    <option value="1">Rainy</option>
+                </select>
+            </label>
+
+            <label>
+                Special college event?
+
+                <select id="event">
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </label>
+
+            <button type="button" onclick="predict()">
+                Calculate demand →
+            </button>
+
+        </div>
+
+        <div id="results" class="results muted">
+            Enter expected conditions and calculate demand.
+        </div>
+
+        <p class="note">
+            Predictions are estimates based on available canteen records.
+        </p>
+
+    </section>
+
+    <div class="columns">
+
+        <!-- SALES -->
+
+        <section class="panel" id="sales">
+
+            <small class="eyebrow">TRANSACTIONS</small>
+
+            <h2>Record a sale</h2>
+
+            <p>Sales automatically reduce available stock.</p>
+
+            <div class="form saleform">
+
+                <label>
+                    Food item
+
+                    <select id="saleitem"></select>
+                </label>
+
+                <label>
+                    Quantity
+
+                    <input
+                        id="qty"
+                        type="number"
+                        min="1"
+                        value="1"
+                    >
+                </label>
+
+                <button type="button" onclick="sale()">
+                    Save sale
+                </button>
+
+            </div>
+
+            <p id="message" class="success"></p>
+
+            <h3>Recent sales</h3>
+
+            <div id="recent"></div>
+
+        </section>
+
+        <!-- INVENTORY -->
+
+        <section class="panel" id="inventory">
+
+            <small class="eyebrow">STOCK CONTROL</small>
+
+            <h2>Inventory</h2>
+
+            <p>Monitor and replenish available items.</p>
+
+            <div id="items"></div>
+
+        </section>
+
+    </div>
+
+    <footer>
+        Smart Canteen Management System
+    </footer>
+
+</main>
+
+<div id="toast"></div>
+
+</body>
+</html>
